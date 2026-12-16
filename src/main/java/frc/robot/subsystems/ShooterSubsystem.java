@@ -1,7 +1,9 @@
 package frc.robot.subsystems;
 
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
@@ -14,66 +16,64 @@ import frc.robot.Constants.ShooterConstants;
 
 public class ShooterSubsystem extends SubsystemBase {
   
-  private final TalonFX leftShooterMotor;
-  private final TalonFX rightShooterMotor;
+  private final TalonFX leader_leftShooterMotor;
+  private final TalonFX follower_rightShooterMotor;
+  private final SparkMax angleMotor;
+  private  final SparkMax feederMotor;
 
-  private final SparkMax leftAngleMotor;
-  private final SparkMax rightAngleMotor;
 
 
   @SuppressWarnings("removal")
   public ShooterSubsystem() {
-    leftShooterMotor = new TalonFX(DeviceIDs.leftShooterMotorID);
-    rightShooterMotor = new TalonFX(DeviceIDs.rightShooterMotorID);
+    leader_leftShooterMotor = new TalonFX(DeviceIDs.leader_leftShooterMotorID);
+    follower_rightShooterMotor = new TalonFX(DeviceIDs.follower_rightShooterMotorID);
 
-    leftShooterMotor.getConfigurator().apply(
-        ShooterConstants.ShooterConfig(InvertedValue.CounterClockwise_Positive));//ni
-    rightShooterMotor.getConfigurator().apply(
-        ShooterConstants.ShooterConfig(InvertedValue.Clockwise_Positive));//shun
+    leader_leftShooterMotor.getConfigurator().apply(
+        ShooterConstants.ShooterConfig(ShooterConstants.left)); 
+    follower_rightShooterMotor.getConfigurator().apply(
+        ShooterConstants.ShooterConfig(null)); // just follow the leader
+    
+    follower_rightShooterMotor.setControl(new Follower(DeviceIDs.leader_leftShooterMotorID, MotorAlignmentValue.Opposed));
 
-    leftAngleMotor = new SparkMax(DeviceIDs.leftAngleMotorID, MotorType.kBrushless);
-    rightAngleMotor = new SparkMax(DeviceIDs.rightAngleMotorID, MotorType.kBrushless);
+    angleMotor = new SparkMax(DeviceIDs.angleMotorID, MotorType.kBrushed);
+    feederMotor = new SparkMax(DeviceIDs.feederMotorID, MotorType.kBrushless);
 
-    SparkMaxConfig leftAngleConfig = new SparkMaxConfig();
-    leftAngleConfig.smartCurrentLimit(ShooterConstants.ANGLE_CURRENT_LIMIT_AMPS);
-    leftAngleConfig.idleMode(IdleMode.kBrake);
-    leftAngleConfig.inverted(false);//direction
+    SparkMaxConfig AngleMotorConfig = new SparkMaxConfig();
+    AngleMotorConfig.smartCurrentLimit(ShooterConstants.ANGLE_CURRENT_LIMIT_AMPS);
+    AngleMotorConfig.idleMode(IdleMode.kBrake);
+    AngleMotorConfig.inverted(ShooterConstants.angleInverted);
 
-    SparkMaxConfig rightAngleConfig = new SparkMaxConfig();
-    rightAngleConfig.smartCurrentLimit(ShooterConstants.ANGLE_CURRENT_LIMIT_AMPS);
-    rightAngleConfig.idleMode(IdleMode.kBrake);
-    rightAngleConfig.inverted(true);//direction
+    SparkMaxConfig FeederMotorConfig = new SparkMaxConfig();
+    FeederMotorConfig.smartCurrentLimit(ShooterConstants.ANGLE_CURRENT_LIMIT_AMPS);
+    FeederMotorConfig.idleMode(IdleMode.kCoast);
+    FeederMotorConfig.inverted(ShooterConstants.feederInverted);
 
-    leftAngleMotor.configure(
-        leftAngleConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-    rightAngleMotor.configure(
-        rightAngleConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    angleMotor.configure(
+        AngleMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    feederMotor.configure(
+        FeederMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }
 
   public void runShooter() {
-    leftShooterMotor.setVoltage(ShooterConstants.SHOOTER_VOLTAGE);
-    rightShooterMotor.setVoltage(ShooterConstants.SHOOTER_VOLTAGE);
+    leader_leftShooterMotor.setVoltage(ShooterConstants.SHOOTER_VOLTAGE);
+    follower_rightShooterMotor.setVoltage(ShooterConstants.SHOOTER_VOLTAGE);
   }
 
   public void stopShooter() {
-    leftShooterMotor.set(0.0);
-    rightShooterMotor.set(0.0);
+    leader_leftShooterMotor.set(0.0);
+    follower_rightShooterMotor.set(0.0);
   }
 
   public void moveAngleUp() {
-    leftAngleMotor.setVoltage(ShooterConstants.ANGLE_VOLTAGE);
-    rightAngleMotor.setVoltage(ShooterConstants.ANGLE_VOLTAGE);
+    
   }
 
   public void moveAngleDown() {
-    leftAngleMotor.setVoltage(-ShooterConstants.ANGLE_VOLTAGE);
-    rightAngleMotor.setVoltage(-ShooterConstants.ANGLE_VOLTAGE);
-    //if direction differ,change one -
+    
   }
 
   public void stopAngle() {
-    leftAngleMotor.set(0.0);
-    rightAngleMotor.set(0.0);
+    
   }
 
   @Override

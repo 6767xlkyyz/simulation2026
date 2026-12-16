@@ -25,42 +25,38 @@ public class SwerveModule {
     private final PIDController mRotorPID;
 
     /**
+     * constructor for SwerveModule
+     * @param throttleID 驅動馬達 ID
+     * @param rotorID 轉向馬達 ID
+     * @param rotorEncoderID CANcoder ID
      * @param rotorOffsetRotations CANcoder 偏移量，【注意】Phoenix 6 的 MagnetOffset 單位是「圈 (rotations)」，
      *                             範圍 [-1, 1]，不是角度。原本參數名稱 rotorOffsetAngleDeg 容易誤導。
+     * @param throttleInverted 驅動馬達是否反向
+     * @param rotorInverted 轉向馬達是否反向
      */
-    public SwerveModule(int throttleID, int rotorID, int rotorEncoderID, double rotorOffsetRotations) {
+    public SwerveModule(int throttleID, int rotorID, int rotorEncoderID, double rotorOffsetRotations, boolean throttleInverted, boolean rotorInverted) {
+        // instantiate motors and encoder
         mThrottle = new TalonFX(throttleID);
         mRotor = new TalonFX(rotorID);
         mRotorEncoder = new CANcoder(rotorEncoderID);
 
-        MotorOutputConfigs rotorMotorOutputConfigs = new MotorOutputConfigs();
-        rotorMotorOutputConfigs.Inverted = SwerveConstants.kRotorMotorInversion;
-        rotorMotorOutputConfigs.NeutralMode = NeutralModeValue.Brake;
-        mRotor.getConfigurator().apply(new TalonFXConfiguration().withMotorOutput(rotorMotorOutputConfigs), Constants.kLongTimeoutSeconds);
+        // apply configs
+        mRotor.getConfigurator().apply(SwerveConstants.RotorMotorConfig(rotorInverted));
+        mThrottle.getConfigurator().apply(SwerveConstants.ThrottleMotorConfig(throttleInverted));
+        mRotorEncoder.getConfigurator().apply(SwerveConstants.RotorEncoderConfig(rotorOffsetRotations));
 
-        MagnetSensorConfigs magnetSensorConfigs = new MagnetSensorConfigs();
-        magnetSensorConfigs.AbsoluteSensorDiscontinuityPoint = 0.5;
-        magnetSensorConfigs.SensorDirection = SwerveConstants.kRotorEncoderDirection;
-        magnetSensorConfigs.MagnetOffset = rotorOffsetRotations;
-        mRotorEncoder.getConfigurator().apply(new CANcoderConfiguration().withMagnetSensor(magnetSensorConfigs), Constants.kLongTimeoutSeconds);
-
-        // 根據之前的常數配置 rotor 馬達的PID控制器
+        // apply parameters to PID controller
         mRotorPID = new PIDController(
             SwerveConstants.kRotor_kP,
             SwerveConstants.kRotor_kI,
             SwerveConstants.kRotor_kD
         );
 
-        // ContinuousInput 認為 min 和 max 是同一點並且自動計算到設定點的最短路線
+        // ContinuousInput will consider min and max as the same point, automatically calculating the shortest path to the setpoint
         mRotorPID.enableContinuousInput(-180, 180);
-
-        // 根據之前的常數配置 throttle 馬達
-        MotorOutputConfigs throttleMotorOutputConfigs = new MotorOutputConfigs();
-        throttleMotorOutputConfigs.NeutralMode = NeutralModeValue.Brake;
-        mThrottle.getConfigurator().apply(new TalonFXConfiguration().withMotorOutput(throttleMotorOutputConfigs), Constants.kLongTimeoutSeconds);
     }
 
-    /** 目前輪子角度（來自 CANcoder 絕對位置） */
+    /** get current rotor angle from  */
     private Rotation2d getAngle() {
         return Rotation2d.fromRotations(mRotorEncoder.getAbsolutePosition().getValueAsDouble());
     }

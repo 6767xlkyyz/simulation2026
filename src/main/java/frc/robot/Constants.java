@@ -1,6 +1,8 @@
 package frc.robot;
 
+import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
@@ -14,16 +16,16 @@ public final class Constants {
 
   public static class OperatorConstants {
     public static final int kDriverControllerPort = 0;
-    public static final double kDeadband = 0.05;
+    public static final double kDeadband = 0.07;
   }
 
   public static class DeviceIDs {
     //  CAN ID
-    public static final int leftShooterMotorID = 15;
-    public static final int rightShooterMotorID = 16;
+    public static final int leader_leftShooterMotorID = 15;
+    public static final int follower_rightShooterMotorID = 16;
 
-    public static final int leftAngleMotorID = 17;
-    public static final int rightAngleMotorID = 18;
+    public static final int angleMotorID = 17;
+    public static final int feederMotorID = 18;
   }
 
   public static class ShooterConstants {
@@ -34,6 +36,11 @@ public final class Constants {
     //ask
     public static final int ANGLE_CURRENT_LIMIT_AMPS = 0;
     public static final double ANGLE_VOLTAGE = 0.0;
+
+    // inverted value that needs to be tuned
+    public static final InvertedValue left = InvertedValue.CounterClockwise_Positive; 
+    public static final boolean angleInverted = false;
+    public static final boolean feederInverted = false;
 
     
     public static TalonFXConfiguration ShooterConfig(InvertedValue inverted) {
@@ -54,44 +61,90 @@ public final class Constants {
    public static final class SwerveConstants {
 
     //Rotor IDs
-    public static final int kLeftFrontRotorID = 1;
+    public static final int kLeftFrontRotorID = 4;
     public static final int kRightFrontRotorID = 2;
-    public static final int kLeftRearRotorID = 3;
-    public static final int kRightRearRotorID = 4;
+    public static final int kLeftRearRotorID = 6;
+    public static final int kRightRearRotorID = 8;
 
     //Throttle IDs
-    public static final int kLeftFrontThrottleID = 5;
-    public static final int kRightFrontThrottleID = 6;
-    public static final int kLeftRearThrottleID = 7;
-    public static final int kRightRearThrottleID = 8;
+    public static final int kLeftFrontThrottleID = 3;
+    public static final int kRightFrontThrottleID = 1;
+    public static final int kLeftRearThrottleID = 5;
+    public static final int kRightRearThrottleID = 7;
 
     //rotor Cancoder IDs
-    public static final int kLeftFrontCANCoderID = 9;
-    public static final int kRightFrontCANCoderID = 10;
+    public static final int kLeftFrontCANCoderID = 10;
+    public static final int kRightFrontCANCoderID = 9;
     public static final int kLeftRearCANCoderID = 11;
     public static final int kRightRearCANCoderID = 12;
+
+    // IMU ID
+    public static final int kImuID = 13;
 
     // Rotor encoder & motor inversion
     public static final SensorDirectionValue kRotorEncoderDirection = SensorDirectionValue.CounterClockwise_Positive;
     public static final InvertedValue kRotorMotorInversion = InvertedValue.CounterClockwise_Positive;
+    
 
-    // IMU ID
-    //TODO: 【建議】CAN ID 0 是很多裝置的出廠預設值，容易撞號，建議改成 13 之類的唯一 ID（記得用 Phoenix Tuner X 同步修改）
-    public static final int kImuID = 0;
+
+
+    // recommand to adjust
+    
+    public static TalonFXConfiguration ThrottleMotorConfig(boolean inverted) {
+      TalonFXConfiguration config = new TalonFXConfiguration();
+      
+      config.MotorOutput.Inverted = inverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+      config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+
+      config.Slot0.kP = 0.1;
+      config.Slot0.kI = 0.0;
+      config.Slot0.kD = 0.0;
+      config.Slot0.kV = 0.0;
+
+      return config;
+    }
+
+    public static TalonFXConfiguration RotorMotorConfig(boolean inverted) {
+      TalonFXConfiguration config = new TalonFXConfiguration();
+      
+      config.MotorOutput.Inverted = inverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+      config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+      config.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RotorSensor;
+      
+      config.Slot0.kP = 0.1;
+      config.Slot0.kI = 0.0;
+      config.Slot0.kD = 0.0;
+      config.Slot0.kV = 0.0;
+
+      return config;
+    }
+
+    public static CANcoderConfiguration RotorEncoderConfig(double offset) {
+      CANcoderConfiguration config = new CANcoderConfiguration();
+      
+      config.MagnetSensor.MagnetOffset = offset;
+      config.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
+      config.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 0.5;
+      
+      return config;
+    }
+
+
+
 
     // Rotor encoder 偏移量
     // 【注意】單位是「圈 (rotations)」，範圍 [-1, 1]，不是角度！
     // 校正方式：把四顆輪子擺正朝前，在 Phoenix Tuner X 讀 CANcoder Absolute Position，填入「負的」讀值。
-    public static final double kLeftFrontRotorOffset = 0.0;
-    public static final double kRightFrontRotorOffset = 0.0;
-    public static final double kLeftRearRotorOffset = 0.0;
-    public static final double kRightRearRotorOffset = 0.0;
+    public static final double kLeftFrontRotorOffset = 0.276123;
+    public static final double kRightFrontRotorOffset = -0.050781;
+    public static final double kLeftRearRotorOffset = 0.439941;
+    public static final double kRightRearRotorOffset = 0.283447;
 
     // 【修正】原本四個模組座標都是 (0, 0)，kinematics 會無法計算（矩陣奇異 → NaN），機器人無法行駛或旋轉。
     // 座標以機器人中心為原點：+X 朝前、+Y 朝左。
     // TODO: 量測實際輪距 (左右輪中心距) 與軸距 (前後輪中心距)
-    public static final double kTrackWidthMeters = 0.6;  // 左右輪中心距
-    public static final double kWheelBaseMeters = 0.6;   // 前後輪中心距
+    public static final double kTrackWidthMeters = 0.68;  // 左右輪中心距
+    public static final double kWheelBaseMeters = 0.68;   // 前後輪中心距
 
     // 模組位置（順序：左前，右前，左後，右後）
     public static final Translation2d[] kModuleTranslations = {

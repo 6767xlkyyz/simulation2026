@@ -38,28 +38,36 @@ public class SwerveSubsystem extends SubsystemBase {
             SwerveConstants.kLeftFrontThrottleID,
             SwerveConstants.kLeftFrontRotorID,
             SwerveConstants.kLeftFrontCANCoderID,
-            SwerveConstants.kLeftFrontRotorOffset
+            SwerveConstants.kLeftFrontRotorOffset,
+            false,
+            true
         );
 
         mRightFrontModule = new SwerveModule(
             SwerveConstants.kRightFrontThrottleID,
             SwerveConstants.kRightFrontRotorID,
             SwerveConstants.kRightFrontCANCoderID,
-            SwerveConstants.kRightFrontRotorOffset
+            SwerveConstants.kRightFrontRotorOffset,
+            false,
+            true
         );
 
         mLeftRearModule = new SwerveModule(
             SwerveConstants.kLeftRearThrottleID,
             SwerveConstants.kLeftRearRotorID,
             SwerveConstants.kLeftRearCANCoderID,
-            SwerveConstants.kLeftRearRotorOffset
+            SwerveConstants.kLeftRearRotorOffset,
+            false,
+            true
         );
 
         mRightRearModule = new SwerveModule(
             SwerveConstants.kRightRearThrottleID,
             SwerveConstants.kRightRearRotorID,
             SwerveConstants.kRightRearCANCoderID,
-            SwerveConstants.kRightRearRotorOffset
+            SwerveConstants.kRightRearRotorOffset,
+            false,
+            true
         );
 
         // 實例化（instantiate）測程法（odometry） - 用於追踪位置
