@@ -1,19 +1,19 @@
 package frc.robot.commands;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.XboxController;
+import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.subsystems.SwerveSubsystem;
 
 public class SwerveCommands extends Command {
     private final SwerveSubsystem mSwerve;
-    private final XboxController mController;
+    private final Joystick mController1;
 
     // 【修正】建構子名稱必須和類別名稱相同（原本寫成 ManualDrive，會編譯錯誤）
-    public SwerveCommands(SwerveSubsystem drive, XboxController controller) {
+    public SwerveCommands(SwerveSubsystem drive, Joystick controller1) {
         mSwerve = drive;
-        mController = controller;
+        mController1 = controller1;
 
         // Adds the Swerve subsystem as a requirement to the command
         // 加入 swerve 為這條命令的必要條件
@@ -25,9 +25,9 @@ public class SwerveCommands extends Command {
         // 【修正】Xbox 搖桿往前推 getLeftY() 是負值，往左推 getLeftX() 是負值，
         // 而 WPILib 座標系 +X = 前、+Y = 左、+Z = 逆時針，所以三軸都要取負號。
         // 另外加上 deadband，避免搖桿回中時的微小飄移讓機器人慢慢滑動。
-        double xSpeed = -MathUtil.applyDeadband(mController.getLeftY(), OperatorConstants.kDeadband);
-        double ySpeed = -MathUtil.applyDeadband(mController.getLeftX(), OperatorConstants.kDeadband);
-        double zSpeed = -MathUtil.applyDeadband(mController.getRightX(), OperatorConstants.kDeadband);
+        double xSpeed = -MathUtil.applyDeadband(mController1.getY(), OperatorConstants.kDeadband);
+        double ySpeed = -MathUtil.applyDeadband(mController1.getX(), OperatorConstants.kDeadband);
+        double zSpeed = -MathUtil.applyDeadband(mController1.getRawAxis(5), OperatorConstants.kDeadband);
 
         // Drives with XSpeed, YSpeed, zSpeed
         // True/false for field-oriented driving

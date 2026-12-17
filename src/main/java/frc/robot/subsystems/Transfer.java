@@ -15,25 +15,24 @@ import frc.robot.Constants.TransferConfig;
 import frc.robot.Constants.TransferConstant;
 
 public class Transfer extends SubsystemBase {
-  private SparkMax TransferMotor_L = new SparkMax(DeviceID.TransferID, MotorType.kBrushed);
-  private SparkMax TransferMotor_R = new SparkMax(DeviceID.TransferID, MotorType.kBrushed);
-
+  private SparkMax Leader_TransferMotor_Left = new SparkMax(DeviceID.Transfer_Leader_ID, MotorType.kBrushed);
+  private SparkMax Follower_TransferMotor_Right = new SparkMax(DeviceID.Transfer_Follower_ID, MotorType.kBrushed);
   /** Creates a new Trainlate. */
   public Transfer() {
-    TransferMotor_L.configure(TransferConfig.config(true), ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-    TransferMotor_R.configure(TransferConfig.config(true), ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    Leader_TransferMotor_Left.configure(TransferConfig.leader_config(), ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    Follower_TransferMotor_Right.configure(TransferConfig.follower_config(), ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
   }
 
   public void run() {
-    TransferMotor_L.setVoltage(TransferConstant.ROLLING_VOLTAGE);
-    TransferMotor_R.setVoltage(TransferConstant.ROLLING_VOLTAGE);
+    Leader_TransferMotor_Left.setVoltage(TransferConstant.ROLLING_VOLTAGE);
+    Follower_TransferMotor_Right.setVoltage(TransferConstant.ROLLING_VOLTAGE);
+
   }
 
   public void stop() {
-    TransferMotor_L.stopMotor();
-    TransferMotor_R.stopMotor();
-
+    Leader_TransferMotor_Left.stopMotor();
+    Follower_TransferMotor_Right.stopMotor();
   }
 
   @Override

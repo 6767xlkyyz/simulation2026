@@ -4,11 +4,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.ShooterSubsystem;
 
 public class Shoot extends Command {
-  private final ShooterSubsystem m_shooterSubsystem;
+  private final ShooterSubsystem m_ShooterSubsystem;
 
-  public Shoot(ShooterSubsystem shooterSubsystem) {
-    m_shooterSubsystem = shooterSubsystem;
-    addRequirements(shooterSubsystem);
+  public Shoot(ShooterSubsystem ShooterSubsystem) {
+    m_ShooterSubsystem = ShooterSubsystem;
+    addRequirements(ShooterSubsystem);
   }
 
   @Override
@@ -16,12 +16,12 @@ public class Shoot extends Command {
 
   @Override
   public void execute() {
-    m_shooterSubsystem.runShooter();
+    m_ShooterSubsystem.runShooter();
   }
 
   @Override
   public void end(boolean interrupted) {
-    m_shooterSubsystem.stopShooter();
+    m_ShooterSubsystem.stopShooter();
   }
 
   @Override

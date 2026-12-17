@@ -13,28 +13,33 @@ import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 public final class Constants {
 
   public static class OperatorConstants {
-    public static final int kDriverControllerPort = 0;
+    public static final int kDrivercontroller1Port = 0;
     public static final double kDeadband = 0.05;
   }
 
   public static class DeviceIDs {
     //  CAN ID
-    public static final int leftShooterMotorID = 15;
-    public static final int rightShooterMotorID = 16;
+    public static final int leader_leftShooterMotorID = 15;
+    public static final int follower_rightShooterMotorID = 16;
 
-    public static final int leftAngleMotorID = 17;
-    public static final int rightAngleMotorID = 18;
+    public static final int angleMotorID = 17;
+    public static final int feederMotorID = 18;
   }
 
-  public static class ShooterConstants {
+  public static class   ShooterConstants {
 
-    public static final int SHOOTER_STATOR_LIMIT_AMPS = 80;
-    public static final int SHOOTER_SUPPLY_LIMIT_AMPS = 20; 
+  
+    public static final int SHOOTER_SUPPLY_LIMIT_AMPS = 80;
+    public static final int SHOOTER_CURRENT_LIMIT_AMPS = 20;
     public static final double SHOOTER_VOLTAGE = 6.7;
-    //ask
+
     public static final int ANGLE_CURRENT_LIMIT_AMPS = 0;
     public static final double ANGLE_VOLTAGE = 0.0;
 
+    public static final int FEEDER_CURRENT_LIMIT_AMPS = 0;
+    public static final double FEEDER_VOLTAGE = 0.0;
+
+    public static final InvertedValue left =InvertedValue.CounterClockwise_Positive;
     
     public static TalonFXConfiguration ShooterConfig(InvertedValue inverted) {
       TalonFXConfiguration config = new TalonFXConfiguration();
@@ -45,7 +50,7 @@ public final class Constants {
       config.CurrentLimits.SupplyCurrentLimitEnable = true;
       config.CurrentLimits.SupplyCurrentLimit = SHOOTER_SUPPLY_LIMIT_AMPS;
       config.CurrentLimits.StatorCurrentLimitEnable = true;
-      config.CurrentLimits.StatorCurrentLimit = SHOOTER_STATOR_LIMIT_AMPS;
+      config.CurrentLimits.StatorCurrentLimit = SHOOTER_SUPPLY_LIMIT_AMPS;
 
       return config;
     }
@@ -76,20 +81,20 @@ public final class Constants {
     public static final InvertedValue kRotorMotorInversion = InvertedValue.CounterClockwise_Positive;
 
     // IMU ID
-    //TODO: 【建議】CAN ID 0 是很多裝置的出廠預設值，容易撞號，建議改成 13 之類的唯一 ID（記得用 Phoenix Tuner X 同步修改）
+    //: 【建議】CAN ID 0 是很多裝置的出廠預設值，容易撞號，建議改成 13 之類的唯一 ID（記得用 Phoenix Tuner X 同步修改）
     public static final int kImuID = 0;
 
     // Rotor encoder 偏移量
     // 【注意】單位是「圈 (rotations)」，範圍 [-1, 1]，不是角度！
     // 校正方式：把四顆輪子擺正朝前，在 Phoenix Tuner X 讀 CANcoder Absolute Position，填入「負的」讀值。
-    public static final double kLeftFrontRotorOffset = 0.0;
-    public static final double kRightFrontRotorOffset = 0.0;
-    public static final double kLeftRearRotorOffset = 0.0;
-    public static final double kRightRearRotorOffset = 0.0;
+    public static final double kLeftFrontRotorOffset = 0.276123046895;
+    public static final double kRightFrontRotorOffset = 0.049072265625;
+    public static final double kLeftRearRotorOffset = 0.43994140625;
+    public static final double kRightRearRotorOffset = 0.283447265625;
 
     // 【修正】原本四個模組座標都是 (0, 0)，kinematics 會無法計算（矩陣奇異 → NaN），機器人無法行駛或旋轉。
     // 座標以機器人中心為原點：+X 朝前、+Y 朝左。
-    // TODO: 量測實際輪距 (左右輪中心距) 與軸距 (前後輪中心距)
+    // : 量測實際輪距 (左右輪中心距) 與軸距 (前後輪中心距)
     public static final double kTrackWidthMeters = 0.6;  // 左右輪中心距
     public static final double kWheelBaseMeters = 0.6;   // 前後輪中心距
 
@@ -109,26 +114,26 @@ public final class Constants {
 
     // Rotor PID constants
     // 【修正】kP 原本是 0，轉向馬達永遠輸出 0，輪子不會轉向。
-    // 輸入單位是「度」，輸出是 -1~1 百分比，0.01 代表誤差 100 度時輸出 100%。TODO: 依實車調整
+    // 輸入單位是「度」，輸出是 -1~1 百分比，0.01 代表誤差 100 度時輸出 100%。: 依實車調整
     public static final double kRotor_kP = 0.01;
     public static final double kRotor_kI = 0.0;
     public static final double kRotor_kD = 0.0;
 
     // Swerve 最大速度 / 加速度
     // 【注意】這裡應填馬達 100% 輸出時的「實際最高速度」，因為 throttle 使用開迴路 (speed / max) 輸出。
-    // TODO: 實測或依 (馬達空轉轉速 / 齒輪比 * 輪周長 * 0.8) 估算
+    // : 實測或依 (馬達空轉轉速 / 齒輪比 * 輪周長 * 0.8) 估算
     public static final double kMaxVelocityMetersPerSecond = 4.5;
     public static final double kMaxAccelerationMetersPerSecond = 3.0;
     // 最大旋轉角速度 (rad/s)
     public static final double kMaxAngularVelocityRadPerSecond = kMaxVelocityMetersPerSecond / kDriveBaseRadiusMeters;
 
     // 輪徑
-    // 【修正】原本是 0.0 → 速度/位置換算永遠是 0（或 NaN），odometry 完全失效。TODO: 量測（4 吋輪 = 0.1016 m）
+    // 【修正】原本是 0.0 → 速度/位置換算永遠是 0（或 NaN），odometry 完全失效。: 量測（4 吋輪 = 0.1016 m）
     public static final double kWheelDiameterMeters = 0.1016;
 
     // Throttle 齒輪比率
     // （馬達轉動輪子一圈所需的圈數）
-    // 【修正】原本是 0.0 → 下面 1/kThrottleGearRatio 會除以零。TODO: 依模組填寫（MK4i L2 = 6.75）
+    // 【修正】原本是 0.0 → 下面 1/kThrottleGearRatio 會除以零。: 依模組填寫（MK4i L2 = 6.75）
     public static final double kThrottleGearRatio = 6.75;
 
     // Throttle 速度轉換 Constant（馬達 rot/s → 輪子 m/s）
@@ -140,14 +145,14 @@ public final class Constants {
     kThrottlePositionConversionFactor = (1 / kThrottleGearRatio) * kWheelDiameterMeters * Math.PI;
 
     // PathPlanner RobotConfig 備援值（建議改用 PathPlanner GUI 的 Robot Config 設定）
-    // TODO: 依實車修改
+    // : 依實車修改
     public static final double kRobotMassKg = 50.0;
     public static final double kRobotMOI = 6.0;          // kg*m^2
     public static final double kWheelCOF = 1.0;          // 輪子摩擦係數
     public static final double kThrottleCurrentLimitAmps = 60.0;
 
     // Pathing PID constants
-    // 【修正】PathPlanner 的 PPHolonomicDriveController 只有「平移」與「旋轉」兩組 PID，X/Y 共用同一組
+    // 【修正】PathPlanner 的 PPHolonomicDrivecontroller1 只有「平移」與「旋轉」兩組 PID，X/Y 共用同一組
     public static final double kPathingTranslation_kP = 5.0;
     public static final double kPathingTranslation_kI = 0.0;
     public static final double kPathingTranslation_kD = 0.0;
@@ -161,42 +166,34 @@ public final class Constants {
   // Voltage compensation
   public static final double kVoltageCompensation = 12.0;
 
-  // Controller port
-  public static final int kControllerPort = 0;
+  // controller1 port
+  public static final int kcontroller1Port = 0;
 
   // 【修正】Phoenix 6 的 config apply timeout 單位是「秒」，原本 100. 代表等 100 秒，
   // CAN 裝置沒接上時機器人開機會卡住很久。改為 0.1 秒。
   public static final double kLongTimeoutSeconds = 0.1;
 
   public static final class TransferConfig {
-    public static SparkMaxConfig config(Boolean inverted) {// 馬達安全機制以及設定
-      var config = new SparkMaxConfig();
-      config
+    public static SparkMaxConfig leader_config() {
+      var leader_config = new SparkMaxConfig();
+      leader_config
         .idleMode(IdleMode.kCoast)
-        .inverted(inverted)// 是否反轉idk
-        .smartCurrentLimit(TransferConstant.SMART_CURRENT_LIMIT);// 電流限制don`t know
-        return config;
+        .inverted(TransferConstant.LEADER)
+        .smartCurrentLimit(TransferConstant.SMART_CURRENT_LIMIT);
+        return leader_config;
     }
-  }
 
-  public static final class SparkMaxIntakeConfig {
-    public static SparkMaxConfig config(boolean Inverted) {// 馬達安全機制以及設定
-      var config = new SparkMaxConfig();
-      config
-        .idleMode(IdleMode.kBrake)
-        .inverted(Inverted)// 是否反轉idk
-        .smartCurrentLimit(IntakeConstant.SMART_CURRENT_LIMIT);// 電流限制don`t know
-      config.softLimit
-        .forwardSoftLimit(IntakeConstant.SOFT_LIMIT_F)
-        .forwardSoftLimitEnabled(true)
-        .reverseSoftLimit(0)
-        .reverseSoftLimitEnabled(true);
-        return config;
+    public static SparkMaxConfig follower_config() {
+      var follower_config = new SparkMaxConfig();
+      follower_config
+        .idleMode(IdleMode.kCoast)
+        .follow(DeviceID.Transfer_Leader_ID, TransferConstant.FOLLOWER);
+        return follower_config;
     }
   }
 
   public static final class TalonIntakeConfig{
-    public static TalonFXConfiguration intakeConfig(boolean inverted){
+    public static TalonFXConfiguration intakeConfig(boolean inverted ,boolean software){
       TalonFXConfiguration config = new TalonFXConfiguration();
 
       config.MotorOutput.Inverted = inverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
@@ -206,6 +203,10 @@ public final class Constants {
       config.CurrentLimits.StatorCurrentLimitEnable = true;
       config.CurrentLimits.StatorCurrentLimit = IntakeConstant.STATOR_CURRENT_LIMIT_AMPS;
 
+      config.SoftwareLimitSwitch.ForwardSoftLimitEnable = software;
+      config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = IntakeConstant.SOFTWARE_F;
+      config.SoftwareLimitSwitch.ReverseSoftLimitEnable = software;
+      config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0;
       return config;
     }
   }
@@ -214,29 +215,29 @@ public final class Constants {
   public static final class TransferConstant {
     public static final double ROLLING_VOLTAGE = 0;
     public static final int SMART_CURRENT_LIMIT = 0;
+    public static final boolean LEADER = true;
+    public static final boolean FOLLOWER = false;
   }
 
   public static final class IntakeConstant {
-    public static final int MAX_EXTENSION_ROTATIONS = 0;
-    public static final int STATOR_CURRENT_LIMIT_AMPS = 50; 
-    public static final int SUPPLY_CURRENT_LIMIT_AMPS = 20; 
-    public static final int SMART_CURRENT_LIMIT = 0;
-    
+    public static final double MAX_EXTENSION_ROTATIONS = 0;
+    public static final double STATOR_CURRENT_LIMIT_AMPS = 50; 
+    public static final double SUPPLY_CURRENT_LIMIT_AMPS = 20; 
+    public static final double SMART_CURRENT_LIMIT = 0;
+    public static final double SOFTWARE_F = 0;
     public static final double ROLLING_VOLTAGE_IN = 8.0;
-    public static final double MOVE_A_FORWARD_SPEED = 0;
-    public static final double MOVE_A_REAR_SPEED = 0;
-    public static final double MOVE_B_FORWARD_SPEED = 0;
-    public static final double MOVE_B_REAR_SPEED = 0;
-    public static final double SOFT_LIMIT_F = 0;
+    public static final double MOVE_FORWARD_VOLTAGE = 0;
+    public static final double MOVE_REAR_VOLTAGE = 0;
 
   }
 
-    public static final class DeviceID {
+  public static final class DeviceID {
     public static int IntakeIn_ID = 10;
-    public static int IntakeMove_A_ID = 11;
-    public static int IntakeMove_B_ID = 12;
-    public static int TransferID = 13;
+    public static int IntakeMove_ID = 11;
+    public static int Transfer_Follower_ID = 12;
+    public static int Transfer_Leader_ID = 13;
   }
+
 
 }
 

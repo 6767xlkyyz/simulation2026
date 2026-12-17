@@ -71,7 +71,7 @@ public class SwerveSubsystem extends SubsystemBase {
 
         // 【修正】PathPlannerLib 2025 起移除了 configureHolonomic / HolonomicPathFollowerConfig /
         // ReplanningConfig，原本也沒有 import PIDConstants 等類別 → 編譯錯誤。
-        // 2026 版改用 AutoBuilder.configure(..., PPHolonomicDriveController, RobotConfig, ...)
+        // 2026 版改用 AutoBuilder.configure(..., PPHolonomicDrivecontroller1, RobotConfig, ...)
         AutoBuilder.configure(
             this::getPose,                 // Robot pose supplier
             this::setPose,                 // Method to reset odometry (will be called if your auto has a starting pose)
