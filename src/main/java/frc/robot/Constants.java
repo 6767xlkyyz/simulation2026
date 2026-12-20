@@ -20,27 +20,37 @@ public final class Constants {
   }
 
   public static class DeviceIDs {
-    //  CAN ID
-    public static final int leader_leftShooterMotorID = 15;
-    public static final int follower_rightShooterMotorID = 16;
+    // intake
+    public static int Leader_IntakeMove_Left_ID = 14;
+    public static int Follower_IntakeMove_Right_ID = 15;
+    public static int IntakeMove_ID = 16;
 
-    public static final int angleMotorID = 17;
-    public static final int feederMotorID = 18;
+    // transfer
+    public static int Transfer_Follower_ID = 17;
+    public static int Transfer_Leader_ID = 18;
+    
+    // shooter
+    public static final int leader_leftShooterMotorID = 19;
+    public static final int follower_rightShooterMotorID = 20;
+
+    public static final int angleMotorID = 21;
+    public static final int feederMotorID = 22;
   }
 
   public static class ShooterConstants {
 
-    public static final int SHOOTER_STATOR_LIMIT_AMPS = 80;
-    public static final int SHOOTER_SUPPLY_LIMIT_AMPS = 20; 
+    public static final int SHOOTER_SUPPLY_CURRENT__LIMIT_AMPS = 20;
+    public static final int SHOOTER_STATOR_CURRENT_LIMIT_AMPS = 60;
     public static final double SHOOTER_VOLTAGE = 6.7;
-    //ask
-    public static final int ANGLE_CURRENT_LIMIT_AMPS = 0;
+
+    public static final int ANGLE_CURRENT_LIMIT_AMPS = 20;
     public static final double ANGLE_VOLTAGE = 0.0;
 
-    // inverted value that needs to be tuned
-    public static final InvertedValue left = InvertedValue.CounterClockwise_Positive; 
-    public static final boolean angleInverted = false;
-    public static final boolean feederInverted = false;
+    public static final int FEEDER_CURRENT_LIMIT_AMPS = 0;
+    public static final double FEEDER_VOLTAGE = 5.0;
+
+
+    public static final InvertedValue left = InvertedValue.CounterClockwise_Positive;
 
     
     public static TalonFXConfiguration ShooterConfig(InvertedValue inverted) {
@@ -50,9 +60,9 @@ public final class Constants {
       config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
       config.CurrentLimits.SupplyCurrentLimitEnable = true;
-      config.CurrentLimits.SupplyCurrentLimit = SHOOTER_SUPPLY_LIMIT_AMPS;
+      config.CurrentLimits.SupplyCurrentLimit = SHOOTER_SUPPLY_CURRENT__LIMIT_AMPS;
       config.CurrentLimits.StatorCurrentLimitEnable = true;
-      config.CurrentLimits.StatorCurrentLimit = SHOOTER_STATOR_LIMIT_AMPS;
+      config.CurrentLimits.StatorCurrentLimit = SHOOTER_STATOR_CURRENT_LIMIT_AMPS;
 
       return config;
     }
@@ -142,7 +152,6 @@ public final class Constants {
 
     // 【修正】原本四個模組座標都是 (0, 0)，kinematics 會無法計算（矩陣奇異 → NaN），機器人無法行駛或旋轉。
     // 座標以機器人中心為原點：+X 朝前、+Y 朝左。
-    // TODO: 量測實際輪距 (左右輪中心距) 與軸距 (前後輪中心距)
     public static final double kTrackWidthMeters = 0.68;  // 左右輪中心距
     public static final double kWheelBaseMeters = 0.68;   // 前後輪中心距
 
@@ -221,35 +230,8 @@ public final class Constants {
   // CAN 裝置沒接上時機器人開機會卡住很久。改為 0.1 秒。
   public static final double kLongTimeoutSeconds = 0.1;
 
-  public static final class TransferConfig {
-    public static SparkMaxConfig config(Boolean inverted) {// 馬達安全機制以及設定
-      var config = new SparkMaxConfig();
-      config
-        .idleMode(IdleMode.kCoast)
-        .inverted(inverted)// 是否反轉idk
-        .smartCurrentLimit(TransferConstant.SMART_CURRENT_LIMIT);// 電流限制don`t know
-        return config;
-    }
-  }
-
-  public static final class SparkMaxIntakeConfig {
-    public static SparkMaxConfig config(boolean Inverted) {// 馬達安全機制以及設定
-      var config = new SparkMaxConfig();
-      config
-        .idleMode(IdleMode.kBrake)
-        .inverted(Inverted)// 是否反轉idk
-        .smartCurrentLimit(IntakeConstant.SMART_CURRENT_LIMIT);// 電流限制don`t know
-      config.softLimit
-        .forwardSoftLimit(IntakeConstant.SOFT_LIMIT_F)
-        .forwardSoftLimitEnabled(true)
-        .reverseSoftLimit(0)
-        .reverseSoftLimitEnabled(true);
-        return config;
-    }
-  }
-
-  public static final class TalonIntakeConfig{
-    public static TalonFXConfiguration intakeConfig(boolean inverted){
+  public static final class IntakeConfig{
+    public static TalonFXConfiguration Talon_intakeConfig(boolean inverted ,boolean software){
       TalonFXConfiguration config = new TalonFXConfiguration();
 
       config.MotorOutput.Inverted = inverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
@@ -259,37 +241,52 @@ public final class Constants {
       config.CurrentLimits.StatorCurrentLimitEnable = true;
       config.CurrentLimits.StatorCurrentLimit = IntakeConstant.STATOR_CURRENT_LIMIT_AMPS;
 
+      config.SoftwareLimitSwitch.ForwardSoftLimitEnable = software;
+      config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = IntakeConstant.SOFTLIMIT_FORWARD;
+      config.SoftwareLimitSwitch.ReverseSoftLimitEnable = software;
+      config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0;
+      return config;
+    }
+
+    public static SparkMaxConfig Spark_intakeConfig(boolean isInverted, boolean isFollower) {
+      SparkMaxConfig config = new SparkMaxConfig();
+     
+      config.idleMode(IdleMode.kBrake);
+      config.smartCurrentLimit(50);
+      config.inverted(isInverted);
+      config.softLimit.forwardSoftLimitEnabled(true);
+      config.softLimit.forwardSoftLimit(IntakeConstant.SOFTLIMIT_FORWARD);
+
+      if (isFollower) config.follow(DeviceIDs.Leader_IntakeMove_Left_ID, true);
+
       return config;
     }
   }
 
 
   public static final class TransferConstant {
-    public static final double ROLLING_VOLTAGE = 0;
+    public static final boolean INVERTED = true;//inverted
+    public static final double ROLLING_SPEED = 0;
+    public static final double STOP_ROLLING = 0;
     public static final int SMART_CURRENT_LIMIT = 0;
+    public static final boolean LEADER = true;
+    public static final boolean FOLLOWER = false;
   }
 
   public static final class IntakeConstant {
-    public static final int MAX_EXTENSION_ROTATIONS = 0;
-    public static final int STATOR_CURRENT_LIMIT_AMPS = 50; 
-    public static final int SUPPLY_CURRENT_LIMIT_AMPS = 20; 
-    public static final int SMART_CURRENT_LIMIT = 0;
+    public static final double MAX_EXTENSION_ROTATIONS = 0;
+    public static final double STATOR_CURRENT_LIMIT_AMPS = 50; 
+    public static final double SUPPLY_CURRENT_LIMIT_AMPS = 20; 
     
+    // TODO: test the intake soft limit
+    public static final double SOFTLIMIT_FORWARD = 0;
+
     public static final double ROLLING_VOLTAGE_IN = 8.0;
-    public static final double MOVE_A_FORWARD_SPEED = 0;
-    public static final double MOVE_A_REAR_SPEED = 0;
-    public static final double MOVE_B_FORWARD_SPEED = 0;
-    public static final double MOVE_B_REAR_SPEED = 0;
-    public static final double SOFT_LIMIT_F = 0;
-
-  }
-
-    public static final class DeviceID {
-    public static int IntakeIn_ID = 10;
-    public static int IntakeMove_A_ID = 11;
-    public static int IntakeMove_B_ID = 12;
-    public static int TransferID = 13;
+    public static final double MOVE_FORWARD_VOLTAGE = 0;
+    public static final double MOVE_REAR_VOLTAGE = 0;
+    public static final boolean INTAKE_IN_isInverted = false;
+    public static final boolean INTAKE_MOVE_Left_isInverted = false;
+    public static final boolean INTAKE_MOVE_Right_isInverted = false;
   }
 
 }
-

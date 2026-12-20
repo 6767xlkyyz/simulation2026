@@ -4,11 +4,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.ShooterSubsystem;
 
 public class RaiseShooterAngle extends Command {
-  private final ShooterSubsystem m_shooterSubsystem;
+  private final ShooterSubsystem m_ShooterSubsystem;
 
-  public RaiseShooterAngle(ShooterSubsystem shooterSubsystem) {
-    m_shooterSubsystem = shooterSubsystem;
-    addRequirements(shooterSubsystem);
+  public RaiseShooterAngle(ShooterSubsystem ShooterSubsystem) {
+    m_ShooterSubsystem = ShooterSubsystem;
+    addRequirements(ShooterSubsystem);
   }
 
   @Override
@@ -16,12 +16,12 @@ public class RaiseShooterAngle extends Command {
 
   @Override
   public void execute() {
-    m_shooterSubsystem.moveAngleUp();
+    m_ShooterSubsystem.moveAngleUp();
   }
 
   @Override
   public void end(boolean interrupted) {
-    m_shooterSubsystem.stopAngle();
+    m_ShooterSubsystem.stopAngle();
   }
 
   @Override
