@@ -1,5 +1,6 @@
 package frc.robot;
 
+import com.ctre.phoenix.motorcontrol.can.VictorSPXConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -173,7 +174,7 @@ public final class Constants {
   // CAN 裝置沒接上時機器人開機會卡住很久。改為 0.1 秒。
   public static final double kLongTimeoutSeconds = 0.1;
 
-  public static final class TransferConfig {
+  /*public static final class TransferConfig {
     public static SparkMaxConfig leader_config() {
       var leader_config = new SparkMaxConfig();
       leader_config
@@ -190,7 +191,13 @@ public final class Constants {
         .follow(DeviceID.Transfer_Leader_ID, TransferConstant.FOLLOWER);
         return follower_config;
     }
-  }
+
+    public static VictorSPXConfiguration transferConfig(){
+      VictorSPXConfiguration config = new VictorSPXConfiguration();
+        config.
+      return config;
+    }
+  }*/
 
   public static final class TalonIntakeConfig{
     public static TalonFXConfiguration intakeConfig(boolean inverted ,boolean software){
@@ -213,7 +220,9 @@ public final class Constants {
 
 
   public static final class TransferConstant {
-    public static final double ROLLING_VOLTAGE = 0;
+    public static final boolean INVERTED = true;//inverted
+    public static final double ROLLING_SPEED = 0;
+    public static final double STOP_ROLLING = 0;
     public static final int SMART_CURRENT_LIMIT = 0;
     public static final boolean LEADER = true;
     public static final boolean FOLLOWER = false;

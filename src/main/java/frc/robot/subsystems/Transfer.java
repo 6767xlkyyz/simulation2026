@@ -4,35 +4,35 @@
 
 package frc.robot.subsystems;
 
-import com.revrobotics.PersistMode;
-import com.revrobotics.ResetMode;
-import com.revrobotics.spark.SparkMax;
-import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.ctre.phoenix.motorcontrol.ControlMode;
+import com.ctre.phoenix.motorcontrol.FollowerType;
+import com.ctre.phoenix.motorcontrol.NeutralMode;
+import com.ctre.phoenix.motorcontrol.can.WPI_VictorSPX;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.DeviceID;
-import frc.robot.Constants.TransferConfig;
 import frc.robot.Constants.TransferConstant;
 
 public class Transfer extends SubsystemBase {
-  private SparkMax Leader_TransferMotor_Left = new SparkMax(DeviceID.Transfer_Leader_ID, MotorType.kBrushed);
-  private SparkMax Follower_TransferMotor_Right = new SparkMax(DeviceID.Transfer_Follower_ID, MotorType.kBrushed);
+  private WPI_VictorSPX Leader_TransferMotor_Left = new WPI_VictorSPX(DeviceID.Transfer_Leader_ID);
+  private WPI_VictorSPX Follower_TransferMotor_Right = new WPI_VictorSPX(DeviceID.Transfer_Follower_ID);
   /** Creates a new Trainlate. */
   public Transfer() {
-    Leader_TransferMotor_Left.configure(TransferConfig.leader_config(), ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-    Follower_TransferMotor_Right.configure(TransferConfig.follower_config(), ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-
+    //Leader_TransferMotor_Left.
+    Follower_TransferMotor_Right.follow(Leader_TransferMotor_Left, FollowerType.AuxOutput1);
+    Leader_TransferMotor_Left.setNeutralMode(NeutralMode.Brake);
+    Leader_TransferMotor_Left.setInverted(TransferConstant.INVERTED);
   }
 
   public void run() {
-    Leader_TransferMotor_Left.setVoltage(TransferConstant.ROLLING_VOLTAGE);
-    Follower_TransferMotor_Right.setVoltage(TransferConstant.ROLLING_VOLTAGE);
+    Leader_TransferMotor_Left.set(ControlMode.PercentOutput, TransferConstant.ROLLING_SPEED);
+    Follower_TransferMotor_Right.set(ControlMode.Follower, DeviceID.Transfer_Follower_ID);
 
   }
 
   public void stop() {
-    Leader_TransferMotor_Left.stopMotor();
-    Follower_TransferMotor_Right.stopMotor();
+    Leader_TransferMotor_Left.set(ControlMode.PercentOutput, TransferConstant.STOP_ROLLING);
+    Follower_TransferMotor_Right.set(ControlMode.Follower, DeviceID.Transfer_Follower_ID);
   }
 
   @Override
